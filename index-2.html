@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offside Canteen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14;
+    --surface:#141925;
+    --surface-2:#1A2030;
+    --surface-3:#202740;
+    --border:#252C3D;
+    --text:#F8FAFC;
+    --text-dim:#94A3B8;
+    --text-faint:#5B6478;
+    --accent:#7C5CFC;
+    --accent-2:#9333EA;
+    --green:#22C55E;
+    --green-dim:#16321F;
+    --amber:#F59E0B;
+    --amber-dim:#332405;
+    --blue:#38BDF8;
+    --blue-dim:#0E2A38;
+    --red:#F87171;
+    --radius:18px;
+    --radius-sm:12px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html,body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+
+  .app{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .status-bar{
+    height:30px;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 20px 18px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .brand-mark{
+    width:30px; height:30px;
+    border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+
+  .brand-mark svg{ width:16px; height:16px; }
+
+  .brand-name{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:800;
+    font-size:13.5px;
+    letter-spacing:0.3px;
+    line-height:1.05;
+  }
+  .brand-sub{
+    font-size:9px;
+    color:var(--text-faint);
+    letter-spacing:1.5px;
+    font-weight:600;
+  }
+
+  .icon-btn{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim);
+    cursor:pointer;
+    position:relative;
+    transition:background .15s, color .15s;
+  }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--text); }
+  .icon-btn svg{ width:17px; height:17px; }
+
+  .topbar-actions{ display:flex; align-items:center; gap:10px; }
+
+  .avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#FF8AD8,var(--accent-2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+    border:1px solid var(--border);
+  }
+
+  .header-row{
+    display:flex; align-items:center; gap:12px;
+    padding:6px 20px 18px;
+  }
+  .back-btn{
+    width:36px; height:36px;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .back-btn svg{ width:18px; height:18px; }
+  .header-title{ font-size:17px; font-weight:700; }
+  .header-sub{ font-size:11.5px; color:var(--text-faint); margin-top:1px; }
+  .header-row .spacer{ flex:1; }
+
+  /* ---------- Pages ---------- */
+  .page{
+    display:none;
+    flex-direction:column;
+    flex:1;
+    padding-bottom:96px;
+    animation:fadein .22s ease;
+  }
+  .page.active{ display:flex; }
+
+  @keyframes fadein{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .scroll-area{ padding:0 20px; display:flex; flex-direction:column; gap:22px; }
+
+  /* ---------- Dashboard ---------- */
+  .date-pill{
+    display:flex; align-items:center; gap:6px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:7px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .date-pill svg{ width:13px; height:13px; }
+
+  .section-title-row{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .section-title{ font-size:15px; font-weight:700; }
+  .section-link{
+    font-size:11.5px; color:var(--accent); font-weight:600;
+    display:flex; align-items:center; gap:3px; cursor:pointer;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  .stat-card{
+    border-radius:var(--radius);
+    padding:16px;
+    position:relative;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .stat-card.green{ background:linear-gradient(160deg,#16321F,#0F2417); border-color:#1F4A2C; }
+  .stat-card.violet{ background:linear-gradient(160deg,#241B45,#171130); border-color:#3A2C70; }
+  .stat-card.amber{ background:linear-gradient(160deg,#332405,#241a08); border-color:#4d3a10; }
+  .stat-card.slate{ background:var(--surface); }
+
+  .stat-label{ font-size:11px; color:var(--text-dim); font-weight:600; margin-bottom:8px; }
+  .stat-value{ font-size:19px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; letter-spacing:-0.2px; }
+  .stat-delta{ font-size:10.5px; color:var(--green); font-weight:700; margin-top:6px; }
+  .stat-delta.flat{ color:var(--text-faint); }
+
+  .chart-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .chart-card .section-title-row{ margin-bottom:14px; }
+  .range-chip{
+    font-size:10.5px; color:var(--text-faint); font-weight:600;
+    display:flex; align-items:center; gap:3px;
+  }
+
+  .insight-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .insight-card .section-title{ margin-bottom:14px; }
+  .insight-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+  }
+  .insight-item{
+    background:var(--surface-2);
+    border-radius:var(--radius-sm);
+    padding:11px 10px;
+  }
+  .insight-item .v{ font-size:12.5px; font-weight:700; color:var(--accent); margin-bottom:4px; }
+  .insight-item .l{ font-size:9.5px; color:var(--text-faint); line-height:1.35; font-weight:600; }
+
+  .booking-list{ display:flex; flex-direction:column; gap:10px; }
+  .booking-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .booking-row:hover{ background:var(--surface-2); }
+  .booking-time{ font-size:11.5px; color:var(--text-faint); font-weight:600; width:78px; flex-shrink:0; }
+  .booking-info{ flex:1; min-width:0; }
+  .booking-name{ font-size:13px; font-weight:700; }
+  .booking-court{ font-size:11px; color:var(--text-faint); margin-top:1px; }
+  .badge{
+    font-size:10px; font-weight:700; padding:4px 9px; border-radius:999px; flex-shrink:0;
+  }
+  .badge.lunas{ background:var(--green-dim); color:var(--green); }
+  .badge.pending{ background:var(--amber-dim); color:var(--amber); }
+  .badge.dp{ background:var(--blue-dim); color:var(--blue); }
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;
+    bottom:0; left:50%;
+    transform:translateX(-50%);
+    width:100%; max-width:430px;
+    background:rgba(11,14,20,0.92);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+    z-index:50;
+  }
+
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:var(--text-faint);
+    font-size:10px; font-weight:600;
+    cursor:pointer;
+    flex:1;
+    background:none; border:none;
+    font-family:'Inter',sans-serif;
+  }
+  .nav-item svg{ width:21px; height:21px; }
+  .nav-item.active{ color:var(--accent); }
+
+  .fab{
+    width:50px; height:50px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+    box-shadow:0 6px 18px rgba(124,92,252,0.45);
+    cursor:pointer;
+    flex-shrink:0;
+    border:none;
+    margin-top:-26px;
+  }
+  .fab svg{ width:22px; height:22px; }
+
+  /* ---------- Booking page ---------- */
+  .week-strip{
+    display:flex; align-items:center; gap:4px;
+    padding:0 20px;
+  }
+  .week-strip .arrow{
+    color:var(--text-faint); cursor:pointer; padding:6px;
+    display:flex; align-items:center;
+  }
+  .week-strip .arrow svg{ width:16px; height:16px; }
+  .week-days{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+  }
+  .day-chip{
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    padding:9px 0;
+    border-radius:14px;
+    cursor:pointer;
+    color:var(--text-faint);
+  }
+  .day-chip .dname{ font-size:10px; font-weight:600; }
+  .day-chip .dnum{ font-size:13px; font-weight:700; color:var(--text); }
+  .day-chip.active{ background:var(--accent); }
+  .day-chip.active .dname, .day-chip.active .dnum{ color:#fff; }
+
+  .court-tabs{
+    display:flex; gap:8px; padding:18px 20px 4px;
+  }
+  .court-tab{
+    flex:1;
+    text-align:center;
+    padding:11px 0;
+    border-radius:12px;
+    font-size:13px; font-weight:700;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .court-tab.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+
+  .timeline{
+    padding:18px 20px 0;
+    display:flex;
+    flex-direction:column;
+  }
+  .slot{
+    display:grid;
+    grid-template-columns:52px 1fr;
+    gap:14px;
+    min-height:64px;
+    position:relative;
+  }
+  .slot-time{
+    font-size:11px; color:var(--text-faint); font-weight:600; padding-top:2px;
+  }
+  .slot-content{
+    border-left:2px solid var(--border);
+    padding-left:14px;
+    padding-bottom:18px;
+    position:relative;
+  }
+  .slot-content::before{
+    content:'';
+    position:absolute;
+    left:-5px; top:2px;
+    width:8px; height:8px;
+    border-radius:50%;
+    background:var(--border);
+  }
+  .slot-card{
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+    cursor:pointer;
+  }
+  .slot-card.futsal1{ background:linear-gradient(135deg,#241B45,#1B1438); border:1px solid #3A2C70; }
+  .slot-card.minisoccer{ background:#0E2A38; border:1px solid #1A4458; }
+  .slot-card.pending{ background:#332405; border:1px solid #4d3a10; }
+  .slot-card.empty{
+    background:transparent;
+    border:1px dashed var(--border);
+    color:var(--text-faint);
+    font-size:12px; font-weight:600;
+    justify-content:center;
+  }
+  .slot-card.empty:hover{ border-color:var(--accent); color:var(--accent); }
+  .slot-card .sc-name{ font-size:13px; font-weight:700; }
+  .slot-card .sc-team{ font-size:11px; color:var(--text-faint); margin-top:1px; }
+
+  /* ---------- Jadwal Lapangan page ---------- */
+  .occupancy-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .occ-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .occ-info .occ-pct{ font-size:21px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; }
+  .occ-info .occ-label{ font-size:11px; color:var(--text-dim); font-weight:600; margin-top:2px; }
+  .occ-ring{
+    width:46px; height:46px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .occ-ring.violet{ background:radial-gradient(circle,var(--surface) 55%,transparent 56%), conic-gradient(var(--accent) calc(var(--p)*1%), var(--surface-3) 0); }
+  .occ-ring.green{ background:radial-gradient(circle,var(--surface) 55%,transparent 56%), conic-gradient(var(--green) calc(var(--p)*1%), var(--surface-3) 0); }
+  .occ-ring svg{ width:18px; height:18px; color:var(--text); }
+
+  .court-detail-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .court-detail-card > .section-title{ margin-bottom:14px; }
+  .court-bar-row{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .court-bar-row:last-child{ margin-bottom:0; }
+  .court-bar-top{ display:flex; align-items:center; justify-content:space-between; }
+  .court-bar-name{ font-size:13px; font-weight:700; }
+  .court-bar-pct{ font-size:12px; font-weight:700; }
+  .bar-track{
+    display:flex; gap:3px;
+  }
+  .bar-seg{
+    flex:1;
+    height:9px;
+    border-radius:3px;
+    background:var(--surface-3);
+  }
+  .bar-seg.on.g{ background:var(--green); }
+  .bar-seg.on.a{ background:var(--amber); }
+  .bar-seg.on.b{ background:var(--blue); }
+
+  .legend-row{
+    display:flex; align-items:center; justify-content:center; gap:18px;
+    padding:4px 0 0;
+  }
+  .legend-item{ display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-faint); font-weight:600; }
+  .legend-dot{ width:8px; height:8px; border-radius:50%; }
+
+  /* utility */
+  .mt-auto{ margin-top:auto; }
+  ::-webkit-scrollbar{ display:none; }
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    bottom:96px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:11px 18px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s, transform .22s;
+    z-index:100;
+    white-space:nowrap;
+    max-width:88%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ DASHBOARD PAGE ============ -->
+  <section class="page active" id="page-dashboard">
+    <div class="status-bar"></div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">OFFSIDE</div>
+          <div class="brand-sub">CANTEEN</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="showToast('Tidak ada notifikasi baru')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>
+        </div>
+        <div class="avatar">A</div>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Dashboard</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-top:1px;">Ringkasan hari ini</div>
+        </div>
+        <div class="date-pill">
+          17 Mei 2025
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card green">
+          <div class="stat-label">Pendapatan Hari Ini</div>
+          <div class="stat-value">Rp 2.850.000</div>
+          <div class="stat-delta">+12% dari kemarin</div>
+        </div>
+        <div class="stat-card violet">
+          <div class="stat-label">Booking Hari Ini</div>
+          <div class="stat-value">24</div>
+          <div class="stat-delta">+5 dari kemarin</div>
+        </div>
+        <div class="stat-card slate">
+          <div class="stat-label">Member Aktif</div>
+          <div class="stat-value">128</div>
+          <div class="stat-delta">+8 dari minggu lalu</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Produk Terlaris</div>
+          <div class="stat-value">Air Mineral</div>
+          <div class="stat-delta flat">132 terjual</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="section-title-row">
+          <div class="section-title">Grafik Pendapatan</div>
+          <div class="range-chip">7 Hari Terakhir
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+        <svg viewBox="0 0 320 110" width="100%" height="100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22C55E" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polyline points="0,80 50,70 100,55 150,60 200,35 250,42 300,15" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="0,80 50,70 100,55 150,60 200,35 250,42 300,15 300,110 0,110" fill="url(#fillGrad)"/>
+          <circle cx="300" cy="15" r="4" fill="#22C55E"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-faint);font-weight:600;padding-top:4px;">
+          <span>11 Mei</span><span>12 Mei</span><span>13 Mei</span><span>14 Mei</span><span>15 Mei</span><span>16 Mei</span><span>17 Mei</span>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="section-title">AI Insight</div>
+        <div class="insight-grid">
+          <div class="insight-item">
+            <div class="v">19.00 - 22.00</div>
+            <div class="l">Jam Paling Ramai Sabtu &amp; Minggu</div>
+          </div>
+          <div class="insight-item">
+            <div class="v">Naikkan 15%</div>
+            <div class="l">Rekomendasi Harga Sabtu 19.00</div>
+          </div>
+          <div class="insight-item">
+            <div class="v">35%</div>
+            <div class="l">Margin Hari Ini Profit</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title-row" style="margin-bottom:12px;">
+          <div class="section-title">Booking Hari Ini</div>
+        </div>
+        <div class="booking-list">
+          <div class="booking-row" onclick="goTo('booking')">
+            <div class="booking-time">08.00 - 09.00</div>
+            <div class="booking-info">
+              <div class="booking-name">Futsal 1</div>
+            </div>
+            <div class="badge lunas">Lunas</div>
+          </div>
+          <div class="booking-row" onclick="goTo('booking')">
+            <div class="booking-time">10.00 - 11.00</div>
+            <div class="booking-info">
+              <div class="booking-name">Mini Soccer</div>
+            </div>
+            <div class="badge dp">DP</div>
+          </div>
+          <div class="booking-row" onclick="goTo('booking')">
+            <div class="booking-time">11.00 - 12.00</div>
+            <div class="booking-info">
+              <div class="booking-name">Futsal 2</div>
+            </div>
+            <div class="badge pending">Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOOKING PAGE ============ -->
+  <section class="page" id="page-booking">
+    <div class="status-bar"></div>
+    <div class="header-row">
+      <div class="back-btn" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div class="header-title">Booking</div>
+      <div class="spacer"></div>
+      <div class="icon-btn" onclick="showToast('Cari booking')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </div>
+      <div class="icon-btn" onclick="showToast('Opsi lainnya')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>
+      </div>
+    </div>
+
+    <div class="week-strip" style="margin-bottom:14px;">
+      <div class="arrow" onclick="showToast('Minggu sebelumnya')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div style="flex:1;text-align:center;font-size:13px;font-weight:700;">17 Mei 2025</div>
+      <div class="arrow" onclick="showToast('Minggu selanjutnya')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="week-days" style="padding:0 20px;">
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Sen</span><span class="dnum">11</span></div>
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Sel</span><span class="dnum">12</span></div>
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Rab</span><span class="dnum">13</span></div>
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Kam</span><span class="dnum">14</span></div>
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Jum</span><span class="dnum">15</span></div>
+      <div class="day-chip" onclick="selectDay(this)"><span class="dname">Sab</span><span class="dnum">16</span></div>
+      <div class="day-chip active" onclick="selectDay(this)"><span class="dname">Min</span><span class="dnum">17</span></div>
+    </div>
+
+    <div class="court-tabs">
+      <div class="court-tab active" onclick="selectCourt(this,'futsal')">Futsal</div>
+      <div class="court-tab" onclick="selectCourt(this,'mini')">Mini Soccer</div>
+    </div>
+
+    <div class="timeline" id="timeline-futsal">
+      <div class="slot">
+        <div class="slot-time">08:00</div>
+        <div class="slot-content">
+          <div class="slot-card futsal1" onclick="showToast('Detail booking Andi FC')">
+            <div><div class="sc-name">Futsal 1</div><div class="sc-team">Andi FC</div></div>
+            <div class="badge lunas">Lunas</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">09:00</div>
+        <div class="slot-content">
+          <div class="slot-card minisoccer" onclick="showToast('Detail booking Budi Team')">
+            <div><div class="sc-name">Mini Soccer</div><div class="sc-team">Budi Team</div></div>
+            <div class="badge dp">DP</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">10:00</div>
+        <div class="slot-content">
+          <div class="slot-card empty" onclick="openNewBooking('10:00 - 11:00')">Kosong &mdash; ketuk untuk booking</div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">11:00</div>
+        <div class="slot-content">
+          <div class="slot-card pending" onclick="showToast('Detail booking Roni Squad')">
+            <div><div class="sc-name">Futsal 2</div><div class="sc-team">Roni Squad</div></div>
+            <div class="badge pending">Pending</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">13:00</div>
+        <div class="slot-content">
+          <div class="slot-card empty" onclick="openNewBooking('13:00 - 14:00')">Kosong &mdash; ketuk untuk booking</div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">15:00</div>
+        <div class="slot-content">
+          <div class="slot-card minisoccer" onclick="showToast('Detail booking Komunitas SS')">
+            <div><div class="sc-name">Mini Soccer</div><div class="sc-team">Komunitas SS</div></div>
+            <div class="badge lunas">Lunas</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">17:00</div>
+        <div class="slot-content">
+          <div class="slot-card futsal1" onclick="showToast('Detail booking Malem United')">
+            <div><div class="sc-name">Futsal 1</div><div class="sc-team">Malem United</div></div>
+            <div class="badge lunas">Lunas</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">19:00</div>
+        <div class="slot-content">
+          <div class="slot-card minisoccer" onclick="showToast('Detail booking Always Win')">
+            <div><div class="sc-name">Futsal 2</div><div class="sc-team">Always Win</div></div>
+            <div class="badge dp">DP</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">21:00</div>
+        <div class="slot-content">
+          <div class="slot-card empty" onclick="openNewBooking('21:00 - 22:00')">Kosong &mdash; ketuk untuk booking</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline-mini" style="display:none;">
+      <div class="slot">
+        <div class="slot-time">09:00</div>
+        <div class="slot-content">
+          <div class="slot-card minisoccer" onclick="showToast('Detail booking Budi Team')">
+            <div><div class="sc-name">Mini Soccer 1</div><div class="sc-team">Budi Team</div></div>
+            <div class="badge dp">DP</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">12:00</div>
+        <div class="slot-content">
+          <div class="slot-card empty" onclick="openNewBooking('12:00 - 13:00')">Kosong &mdash; ketuk untuk booking</div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">15:00</div>
+        <div class="slot-content">
+          <div class="slot-card minisoccer" onclick="showToast('Detail booking Komunitas SS')">
+            <div><div class="sc-name">Mini Soccer 2</div><div class="sc-team">Komunitas SS</div></div>
+            <div class="badge lunas">Lunas</div>
+          </div>
+        </div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">18:00</div>
+        <div class="slot-content">
+          <div class="slot-card empty" onclick="openNewBooking('18:00 - 19:00')">Kosong &mdash; ketuk untuk booking</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ JADWAL LAPANGAN PAGE ============ -->
+  <section class="page" id="page-jadwal">
+    <div class="status-bar"></div>
+    <div class="header-row">
+      <div class="back-btn" onclick="goTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div>
+        <div class="header-title">Jadwal Lapangan</div>
+        <div class="header-sub">Real-time Occupancy</div>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <div class="occupancy-grid">
+        <div class="occ-card">
+          <div class="occ-info">
+            <div class="occ-pct">70%</div>
+            <div class="occ-label">Futsal Terisi</div>
+          </div>
+          <div class="occ-ring violet" style="--p:70;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="occ-card">
+          <div class="occ-info">
+            <div class="occ-pct">45%</div>
+            <div class="occ-label">Mini Soccer Terisi</div>
+          </div>
+          <div class="occ-ring green" style="--p:45;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21l7-14 7 14H5z" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="court-detail-card">
+        <div class="section-title">Lapangan Futsal</div>
+
+        <div class="court-bar-row">
+          <div class="court-bar-top">
+            <div class="court-bar-name">Futsal 1</div>
+            <div class="court-bar-pct" style="color:var(--green);">70% Terisi</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-seg on g"></div><div class="bar-seg on g"></div><div class="bar-seg on g"></div>
+            <div class="bar-seg on g"></div><div class="bar-seg on g"></div><div class="bar-seg on g"></div>
+            <div class="bar-seg on g"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+          </div>
+        </div>
+
+        <div class="court-bar-row">
+          <div class="court-bar-top">
+            <div class="court-bar-name">Futsal 2</div>
+            <div class="court-bar-pct" style="color:var(--amber);">90% Terisi</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-seg on a"></div><div class="bar-seg on a"></div><div class="bar-seg on a"></div>
+            <div class="bar-seg on a"></div><div class="bar-seg on a"></div><div class="bar-seg on a"></div>
+            <div class="bar-seg on a"></div><div class="bar-seg on a"></div><div class="bar-seg on a"></div><div class="bar-seg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="court-detail-card">
+        <div class="section-title">Lapangan Mini Soccer</div>
+
+        <div class="court-bar-row">
+          <div class="court-bar-top">
+            <div class="court-bar-name">Mini Soccer 1</div>
+            <div class="court-bar-pct" style="color:var(--green);">50% Terisi</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-seg on g"></div><div class="bar-seg on g"></div><div class="bar-seg on g"></div>
+            <div class="bar-seg on g"></div><div class="bar-seg on g"></div><div class="bar-seg"></div>
+            <div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+          </div>
+        </div>
+
+        <div class="court-bar-row">
+          <div class="court-bar-top">
+            <div class="court-bar-name">Mini Soccer 2</div>
+            <div class="court-bar-pct" style="color:var(--blue);">40% Terisi</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-seg on b"></div><div class="bar-seg on b"></div><div class="bar-seg on b"></div>
+            <div class="bar-seg on b"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+            <div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--surface-3);"></span>Kosong</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green);"></span>Terisi</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span>Booking</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span>DP</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="goTo('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" id="nav-booking" onclick="goTo('booking')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+      Booking
+    </button>
+    <button class="fab" onclick="openNewBooking()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="nav-item" id="nav-jadwal" onclick="goTo('jadwal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+      Jadwal
+    </button>
+    <button class="nav-item" id="nav-menu" onclick="showToast('Menu lainnya segera tersedia')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+      Menu
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const pages = ['dashboard','booking','jadwal'];
+
+  function goTo(name){
+    pages.forEach(p => {
+      document.getElementById('page-'+p).classList.toggle('active', p === name);
+      const navEl = document.getElementById('nav-'+p);
+      if(navEl) navEl.classList.toggle('active', p === name);
+    });
+    window.scrollTo(0,0);
+  }
+
+  function selectDay(el){
+    document.querySelectorAll('.day-chip').forEach(d => d.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function selectCourt(el, type){
+    document.querySelectorAll('.court-tab').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('timeline-futsal').style.display = type === 'futsal' ? 'flex' : 'none';
+    document.getElementById('timeline-mini').style.display = type === 'mini' ? 'flex' : 'none';
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+  }
+
+  function openNewBooking(slot){
+    goTo('booking');
+    showToast(slot ? 'Booking baru untuk ' + slot : 'Buat booking baru');
+  }
+</script>
+
+</body>
+</html>
